@@ -51,7 +51,17 @@ import {
   ChevronDown,
   ChevronRight,
   Activity,
+  FileSpreadsheet,
+  Code,
 } from "lucide-react";
+
+// Import dropdown components
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 // Import our world-class components
 import {
