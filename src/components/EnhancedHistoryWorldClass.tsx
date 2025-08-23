@@ -83,7 +83,7 @@ interface EnhancedHistoryWorldClassProps {
   onViewItem?: (item: EnhancedHistoryItem) => void;
   onDeleteItem?: (itemId: string) => void;
   onStarItem?: (itemId: string) => void;
-  onExportItems?: (items: EnhancedHistoryItem[]) => void;
+  onExportItems?: (items: EnhancedHistoryItem[], format: 'csv' | 'json') => void;
   onSendToCanvas?: (item: EnhancedHistoryItem) => void;
   onSendToCalendar?: (item: EnhancedHistoryItem) => void;
   onSendToGenerator?: (item: EnhancedHistoryItem) => void;
