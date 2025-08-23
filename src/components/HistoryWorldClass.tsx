@@ -612,6 +612,15 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
             <Button
               variant="ghost"
               size="sm"
+              onClick={handleRefreshAll}
+              disabled={isLoading}
+              title="Refresh all history data"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
             >
               {viewMode === "grid" ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
