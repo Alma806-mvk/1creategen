@@ -635,15 +635,33 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
             >
               {viewMode === "grid" ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={selectedItems.length === 0}
-              onClick={() => onExportItems?.(filteredItems.filter(item => selectedItems.includes(item.id)))}
-            >
-              <Download className="w-4 h-4" />
-              Export ({selectedItems.length})
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={selectedItems.length === 0}
+                >
+                  <Download className="w-4 h-4" />
+                  Export ({selectedItems.length})
+                  <ChevronDown className="w-4 h-4 ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => onExportItems?.(filteredItems.filter(item => selectedItems.includes(item.id)), 'csv')}
+                >
+                  <FileSpreadsheet className="w-4 h-4 mr-2" />
+                  Export as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onExportItems?.(filteredItems.filter(item => selectedItems.includes(item.id)), 'json')}
+                >
+                  <Code className="w-4 h-4 mr-2" />
+                  Export as JSON
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         }
       />
