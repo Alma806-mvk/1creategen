@@ -51,7 +51,17 @@ import {
   ChevronDown,
   ChevronRight,
   Activity,
+  FileSpreadsheet,
+  Code,
 } from "lucide-react";
+
+// Import dropdown components
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 // Import our world-class components
 import {
@@ -101,7 +111,7 @@ interface HistoryWorldClassProps {
   onViewItem?: (item: HistoryItem) => void;
   onDeleteItem?: (itemId: string) => void;
   onStarItem?: (itemId: string) => void;
-  onExportItems?: (items: HistoryItem[]) => void;
+  onExportItems?: (items: HistoryItem[], format: 'csv' | 'json') => void;
   onSendToCanvas?: (item: HistoryItem) => void;
   onSendToCalendar?: (item: HistoryItem) => void;
   onSendToGenerator?: (item: HistoryItem) => void;
@@ -144,6 +154,11 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
   const [showSmartFolders, setShowSmartFolders] = useState(true);
   const [showCollections, setShowCollections] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(20);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const loadEnhancedData = async () => {
     setIsLoading(true);
@@ -301,6 +316,38 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
 
     return filtered;
   }, [enhancedItems, searchQuery, selectedType, selectedPlatform, selectedFolder, selectedCollection, sortBy, showDuplicates]);
+
+  // Paginated items for display
+  const displayedItems = useMemo(() => {
+    const endIndex = currentPage * itemsPerPage;
+    return filteredItems.slice(0, endIndex);
+  }, [filteredItems, currentPage, itemsPerPage]);
+
+  // Check if there are more items to load
+  const hasMoreItems = filteredItems.length > displayedItems.length;
+
+  // Load more items function
+  const handleLoadMore = async () => {
+    setIsLoadingMore(true);
+
+    // Simulate loading delay for better UX
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    setCurrentPage(prev => prev + 1);
+    setIsLoadingMore(false);
+  };
+
+  // Refresh all history data
+  const handleRefreshAll = async () => {
+    setIsLoading(true);
+    setCurrentPage(1);
+    await loadEnhancedData();
+  };
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedType, selectedPlatform, selectedFolder, selectedCollection, sortBy, showDuplicates]);
 
   // Smart folder stats
   const folderStats = useMemo(() => {
@@ -575,19 +622,46 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
             <Button
               variant="ghost"
               size="sm"
+              onClick={handleRefreshAll}
+              disabled={isLoading}
+              title="Refresh all history data"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
             >
               {viewMode === "grid" ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={selectedItems.length === 0}
-              onClick={() => onExportItems?.(filteredItems.filter(item => selectedItems.includes(item.id)))}
-            >
-              <Download className="w-4 h-4" />
-              Export ({selectedItems.length})
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={selectedItems.length === 0}
+                >
+                  <Download className="w-4 h-4" />
+                  Export ({selectedItems.length})
+                  <ChevronDown className="w-4 h-4 ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => onExportItems?.(filteredItems.filter(item => selectedItems.includes(item.id)), 'csv')}
+                >
+                  <FileSpreadsheet className="w-4 h-4 mr-2" />
+                  Export as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onExportItems?.(filteredItems.filter(item => selectedItems.includes(item.id)), 'json')}
+                >
+                  <Code className="w-4 h-4 mr-2" />
+                  Export as JSON
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         }
       />
@@ -798,7 +872,7 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
           ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           : "space-y-4"
       }>
-        {filteredItems.map((item, index) => (
+        {displayedItems.map((item, index) => (
           <motion.div
             key={`history-item-${item.id}-${index}`}
             initial={{ opacity: 0, y: 20 }}
@@ -815,7 +889,10 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
               onClick={() => onViewItem?.(item)}
             >
               {/* Selection Checkbox */}
-              <div className="absolute top-4 left-4 z-10">
+              <div
+                className="absolute top-4 left-4 z-10"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <input
                   type="checkbox"
                   checked={selectedItems.includes(item.id)}
@@ -823,6 +900,7 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
                     e.stopPropagation();
                     toggleItemSelection(item.id);
                   }}
+                  onClick={(e) => e.stopPropagation()}
                   className="w-4 h-4 rounded border-[var(--border-primary)] bg-[var(--surface-tertiary)]"
                 />
               </div>
@@ -1021,11 +1099,16 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
       </div>
 
       {/* Load More Button */}
-      {filteredItems.length >= 20 && (
+      {hasMoreItems && (
         <div className="text-center">
-          <Button variant="ghost">
-            <RefreshCw className="w-4 h-4" />
-            Load More Items
+          <Button
+            variant="ghost"
+            onClick={handleLoadMore}
+            disabled={isLoadingMore}
+            className="flex items-center gap-2"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoadingMore ? 'animate-spin' : ''}`} />
+            {isLoadingMore ? 'Loading...' : `Load More Items (${filteredItems.length - displayedItems.length} remaining)`}
           </Button>
         </div>
       )}

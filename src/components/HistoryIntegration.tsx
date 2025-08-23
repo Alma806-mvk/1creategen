@@ -317,8 +317,90 @@ const HistoryIntegration: React.FC<HistoryIntegrationProps> = ({
       onStarItem={(itemId) => {
         console.log("Starring item:", itemId);
       }}
-      onExportItems={(items) => {
-        console.log("Exporting items:", items);
+      onExportItems={(items, format) => {
+        if (items.length === 0) {
+          alert("Please select items to export first");
+          return;
+        }
+
+        if (format === 'csv') {
+          // Create CSV export
+          const headers = [
+            "ID",
+            "Title",
+            "Type",
+            "Platform",
+            "Content",
+            "User Input",
+            "Timestamp",
+            "Tags",
+            "Starred",
+            "Rating",
+            "Performance",
+            "Views"
+          ];
+
+          const csvRows = [
+            headers.join(","),
+            ...items.map(item => [
+              `"${item.id}"`,
+              `"${item.title || 'Untitled'}"`,
+              `"${item.type}"`,
+              `"${item.platform}"`,
+              `"${(item.content || '').replace(/"/g, '""').substring(0, 500)}"`,
+              `"${(item.userInput || '').replace(/"/g, '""').substring(0, 300)}"`,
+              `"${new Date(item.timestamp).toISOString()}"`,
+              `"${(item.tags || []).join('; ')}"`,
+              `"${item.starred ? 'Yes' : 'No'}"`,
+              `"${item.rating || 'None'}"`,
+              `"${item.performance || 'N/A'}"`,
+              `"${item.views || 'N/A'}"`
+            ].join(","))
+          ];
+
+          const csvContent = csvRows.join("\n");
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.setAttribute("href", url);
+          link.setAttribute("download", `history_export_${new Date().toISOString().split('T')[0]}.csv`);
+          link.style.visibility = 'hidden';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } else if (format === 'json') {
+          // Create JSON export
+          const exportData = {
+            exportDate: new Date().toISOString(),
+            totalItems: items.length,
+            items: items.map(item => ({
+              id: item.id,
+              title: item.title,
+              type: item.type,
+              platform: item.platform,
+              content: item.content,
+              userInput: item.userInput,
+              timestamp: item.timestamp,
+              tags: item.tags,
+              starred: item.starred,
+              rating: item.rating,
+              performance: item.performance,
+              views: item.views,
+              thumbnail: item.thumbnail
+            }))
+          };
+
+          const jsonContent = JSON.stringify(exportData, null, 2);
+          const blob = new Blob([jsonContent], { type: "application/json;charset=utf-8;" });
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.setAttribute("href", url);
+          link.setAttribute("download", `history_export_${new Date().toISOString().split('T')[0]}.json`);
+          link.style.visibility = 'hidden';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
       }}
       updateItemRating={handleUpdateItemRating}
       onNavigateToTab={onNavigateToTab}

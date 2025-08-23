@@ -50,7 +50,17 @@ import {
   X,
   ChevronDown,
   ChevronRight,
+  FileSpreadsheet,
+  Code,
 } from "lucide-react";
+
+// Import dropdown components
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 // Import the rating component
 import RatingButtons from "./ui/RatingButtons";
@@ -83,7 +93,7 @@ interface EnhancedHistoryWorldClassProps {
   onViewItem?: (item: EnhancedHistoryItem) => void;
   onDeleteItem?: (itemId: string) => void;
   onStarItem?: (itemId: string) => void;
-  onExportItems?: (items: EnhancedHistoryItem[]) => void;
+  onExportItems?: (items: EnhancedHistoryItem[], format: 'csv' | 'json') => void;
   onSendToCanvas?: (item: EnhancedHistoryItem) => void;
   onSendToCalendar?: (item: EnhancedHistoryItem) => void;
   onSendToGenerator?: (item: EnhancedHistoryItem) => void;
@@ -342,9 +352,14 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
           await enhancedHistoryService.updateHistoryItem(item.id, { starred: true });
         }
         break;
-      case 'export':
+      case 'export-csv':
         if (onExportItems) {
-          onExportItems(selectedItemsData);
+          onExportItems(selectedItemsData, 'csv');
+        }
+        break;
+      case 'export-json':
+        if (onExportItems) {
+          onExportItems(selectedItemsData, 'json');
         }
         break;
     }
@@ -809,10 +824,25 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
                   <Star className="w-4 h-4" />
                   Star
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => handleBulkAction('export')}>
-                  <Download className="w-4 h-4" />
-                  Export
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm">
+                      <Download className="w-4 h-4" />
+                      Export
+                      <ChevronDown className="w-4 h-4 ml-1" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleBulkAction('export-csv')}>
+                      <FileSpreadsheet className="w-4 h-4 mr-2" />
+                      Export as CSV
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleBulkAction('export-json')}>
+                      <Code className="w-4 h-4 mr-2" />
+                      Export as JSON
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button variant="ghost" size="sm" onClick={() => handleBulkAction('delete')}>
                   <Trash2 className="w-4 h-4" />
                   Delete
@@ -844,7 +874,10 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
                   onClick={() => onViewItem?.(item)}
                 >
                   {/* Selection Checkbox */}
-                  <div className="absolute top-4 left-4 z-10">
+                  <div
+                    className="absolute top-4 left-4 z-10"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <input
                       type="checkbox"
                       checked={selectedItems.includes(item.id)}
@@ -852,6 +885,7 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
                         e.stopPropagation();
                         toggleItemSelection(item.id);
                       }}
+                      onClick={(e) => e.stopPropagation()}
                       className="w-4 h-4 rounded border-[var(--border-primary)] bg-[var(--surface-tertiary)]"
                     />
                   </div>
