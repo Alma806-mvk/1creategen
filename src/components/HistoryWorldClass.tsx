@@ -145,6 +145,11 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
   const [showCollections, setShowCollections] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(20);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
   const loadEnhancedData = async () => {
     setIsLoading(true);
     try {
