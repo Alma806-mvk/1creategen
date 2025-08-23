@@ -874,7 +874,10 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
                   onClick={() => onViewItem?.(item)}
                 >
                   {/* Selection Checkbox */}
-                  <div className="absolute top-4 left-4 z-10">
+                  <div
+                    className="absolute top-4 left-4 z-10"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <input
                       type="checkbox"
                       checked={selectedItems.includes(item.id)}
@@ -882,6 +885,7 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
                         e.stopPropagation();
                         toggleItemSelection(item.id);
                       }}
+                      onClick={(e) => e.stopPropagation()}
                       className="w-4 h-4 rounded border-[var(--border-primary)] bg-[var(--surface-tertiary)]"
                     />
                   </div>
