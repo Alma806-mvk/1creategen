@@ -316,6 +316,22 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
   // Check if there are more items to load
   const hasMoreItems = filteredItems.length > displayedItems.length;
 
+  // Load more items function
+  const handleLoadMore = async () => {
+    setIsLoadingMore(true);
+
+    // Simulate loading delay for better UX
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    setCurrentPage(prev => prev + 1);
+    setIsLoadingMore(false);
+  };
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedType, selectedPlatform, selectedFolder, selectedCollection, sortBy, showDuplicates]);
+
   // Smart folder stats
   const folderStats = useMemo(() => {
     return smartFolders.map(folder => ({
