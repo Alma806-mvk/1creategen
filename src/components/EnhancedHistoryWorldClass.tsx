@@ -50,7 +50,17 @@ import {
   X,
   ChevronDown,
   ChevronRight,
+  FileSpreadsheet,
+  Code,
 } from "lucide-react";
+
+// Import dropdown components
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 // Import the rating component
 import RatingButtons from "./ui/RatingButtons";
