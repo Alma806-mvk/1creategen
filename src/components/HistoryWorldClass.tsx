@@ -111,7 +111,7 @@ interface HistoryWorldClassProps {
   onViewItem?: (item: HistoryItem) => void;
   onDeleteItem?: (itemId: string) => void;
   onStarItem?: (itemId: string) => void;
-  onExportItems?: (items: HistoryItem[]) => void;
+  onExportItems?: (items: HistoryItem[], format: 'csv' | 'json') => void;
   onSendToCanvas?: (item: HistoryItem) => void;
   onSendToCalendar?: (item: HistoryItem) => void;
   onSendToGenerator?: (item: HistoryItem) => void;
