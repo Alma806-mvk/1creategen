@@ -307,6 +307,15 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
     return filtered;
   }, [enhancedItems, searchQuery, selectedType, selectedPlatform, selectedFolder, selectedCollection, sortBy, showDuplicates]);
 
+  // Paginated items for display
+  const displayedItems = useMemo(() => {
+    const endIndex = currentPage * itemsPerPage;
+    return filteredItems.slice(0, endIndex);
+  }, [filteredItems, currentPage, itemsPerPage]);
+
+  // Check if there are more items to load
+  const hasMoreItems = filteredItems.length > displayedItems.length;
+
   // Smart folder stats
   const folderStats = useMemo(() => {
     return smartFolders.map(folder => ({
