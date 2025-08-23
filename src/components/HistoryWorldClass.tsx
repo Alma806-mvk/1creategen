@@ -327,6 +327,13 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
     setIsLoadingMore(false);
   };
 
+  // Refresh all history data
+  const handleRefreshAll = async () => {
+    setIsLoading(true);
+    setCurrentPage(1);
+    await loadEnhancedData();
+  };
+
   // Reset pagination when filters change
   useEffect(() => {
     setCurrentPage(1);
