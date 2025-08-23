@@ -824,10 +824,25 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
                   <Star className="w-4 h-4" />
                   Star
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => handleBulkAction('export')}>
-                  <Download className="w-4 h-4" />
-                  Export
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm">
+                      <Download className="w-4 h-4" />
+                      Export
+                      <ChevronDown className="w-4 h-4 ml-1" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleBulkAction('export-csv')}>
+                      <FileSpreadsheet className="w-4 h-4 mr-2" />
+                      Export as CSV
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleBulkAction('export-json')}>
+                      <Code className="w-4 h-4 mr-2" />
+                      Export as JSON
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button variant="ghost" size="sm" onClick={() => handleBulkAction('delete')}>
                   <Trash2 className="w-4 h-4" />
                   Delete
