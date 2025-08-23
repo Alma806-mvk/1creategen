@@ -317,14 +317,14 @@ const HistoryIntegration: React.FC<HistoryIntegrationProps> = ({
       onStarItem={(itemId) => {
         console.log("Starring item:", itemId);
       }}
-      onExportItems={(items) => {
+      onExportItems={(items, format) => {
         if (items.length === 0) {
           alert("Please select items to export first");
           return;
         }
 
-        // Create CSV export
-        const exportAsCSV = () => {
+        if (format === 'csv') {
+          // Create CSV export
           const headers = [
             "ID",
             "Title",
@@ -368,10 +368,8 @@ const HistoryIntegration: React.FC<HistoryIntegrationProps> = ({
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
-        };
-
-        // Create JSON export
-        const exportAsJSON = () => {
+        } else if (format === 'json') {
+          // Create JSON export
           const exportData = {
             exportDate: new Date().toISOString(),
             totalItems: items.length,
@@ -402,17 +400,6 @@ const HistoryIntegration: React.FC<HistoryIntegrationProps> = ({
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
-        };
-
-        // Show export options
-        const choice = window.confirm(
-          `Export ${items.length} selected items.\n\nOK = CSV format\nCancel = JSON format`
-        );
-
-        if (choice) {
-          exportAsCSV();
-        } else {
-          exportAsJSON();
         }
       }}
       updateItemRating={handleUpdateItemRating}
