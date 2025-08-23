@@ -352,9 +352,14 @@ const EnhancedHistoryWorldClass: React.FC<EnhancedHistoryWorldClassProps> = ({
           await enhancedHistoryService.updateHistoryItem(item.id, { starred: true });
         }
         break;
-      case 'export':
+      case 'export-csv':
         if (onExportItems) {
-          onExportItems(selectedItemsData);
+          onExportItems(selectedItemsData, 'csv');
+        }
+        break;
+      case 'export-json':
+        if (onExportItems) {
+          onExportItems(selectedItemsData, 'json');
         }
         break;
     }
