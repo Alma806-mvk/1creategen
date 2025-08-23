@@ -1051,11 +1051,16 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
       </div>
 
       {/* Load More Button */}
-      {filteredItems.length >= 20 && (
+      {hasMoreItems && (
         <div className="text-center">
-          <Button variant="ghost">
-            <RefreshCw className="w-4 h-4" />
-            Load More Items
+          <Button
+            variant="ghost"
+            onClick={handleLoadMore}
+            disabled={isLoadingMore}
+            className="flex items-center gap-2"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoadingMore ? 'animate-spin' : ''}`} />
+            {isLoadingMore ? 'Loading...' : `Load More Items (${filteredItems.length - displayedItems.length} remaining)`}
           </Button>
         </div>
       )}
