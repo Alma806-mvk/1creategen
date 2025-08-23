@@ -828,7 +828,7 @@ const HistoryWorldClass: React.FC<HistoryWorldClassProps> = ({
           ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           : "space-y-4"
       }>
-        {filteredItems.map((item, index) => (
+        {displayedItems.map((item, index) => (
           <motion.div
             key={`history-item-${item.id}-${index}`}
             initial={{ opacity: 0, y: 20 }}
